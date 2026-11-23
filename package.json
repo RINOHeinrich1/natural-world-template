@@ -1,0 +1,15 @@
+{
+  "name": "onir-cms-template-natural-world",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Natural World — template ONIR-CMS, avec aperçu local autonome.",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tools/build-installable.mjs",
+    "validate": "node tools/validate-local.mjs",
+    "pack": "node tools/pack-installable.mjs"
+  },
+  "dependencies": { "@onirtech/template-sdk": "^0.1.3" }
+}
