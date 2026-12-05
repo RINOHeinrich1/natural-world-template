@@ -4,7 +4,7 @@
   "id": "natural-world",
   "name": "Natural World",
   "description": "Une expérience nature immersive : page éditoriale, impact, témoignages et conversation ONIR-CMS intégrée.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": {
     "id": "onirtech",
     "name": "ONIRTECH",
@@ -18,12 +18,16 @@
     "entry": "./dist/index.js",
     "element": "onirtech-template-natural-world",
     "shadowDom": "open",
-    "integrity": "sha256-CVAXSF9TvWP90tCkZLB7k+Qd6cAJ3EILri22Ld2PeMA="
+    "integrity": "sha256-MAtFQ0oL/lsXlXXrX17l6esCXqUEeg0V6LzQmCqpnEg="
   },
   "capabilities": [
     "messages",
     "media",
     "theme"
+  ],
+  "identificationModes": [
+    "contact",
+    "anonymous"
   ],
   "network": [],
   "params": [
@@ -38,7 +42,9 @@
         "color_leaf": "#5e7945",
         "color_cream": "#f1f0df",
         "color_lime": "#dff69a",
-        "corner_radius": 15
+        "corner_radius": 15,
+        "font_body": "original",
+        "font_heading": "humanist"
       },
       "properties": [
         {
@@ -84,6 +90,62 @@
           "default": 15,
           "min": 0,
           "max": 40
+        },
+        {
+          "key": "font_body",
+          "label": "Police des textes",
+          "type": "select",
+          "default": "original",
+          "options": [
+            {
+              "value": "original",
+              "label": "Arial"
+            },
+            {
+              "value": "humanist",
+              "label": "Trebuchet MS"
+            },
+            {
+              "value": "system",
+              "label": "Système"
+            },
+            {
+              "value": "serif",
+              "label": "Georgia"
+            },
+            {
+              "value": "mono",
+              "label": "Monospace"
+            }
+          ]
+        },
+        {
+          "key": "font_heading",
+          "label": "Police des titres",
+          "type": "select",
+          "default": "humanist",
+          "options": [
+            {
+              "value": "original",
+              "label": "Arial"
+            },
+            {
+              "value": "humanist",
+              "label": "Trebuchet MS"
+            },
+            {
+              "value": "system",
+              "label": "Système"
+            },
+            {
+              "value": "serif",
+              "label": "Georgia"
+            },
+            {
+              "value": "mono",
+              "label": "Monospace"
+            }
+          ]
         }
       ]
     },
@@ -94,7 +156,10 @@
       "default": {
         "brand_name": "WILDLIFE WATCH",
         "brand_note": "Ensemble pour le vivant",
-        "cta_label": "Participer"
+        "cta_label": "Participer",
+        "menu_label": "Menu",
+        "logo": "",
+        "show_cta": true
       },
       "properties": [
         {
@@ -117,6 +182,25 @@
           "type": "string",
           "default": "Participer",
           "maxLength": 60
+        },
+        {
+          "key": "menu_label",
+          "label": "Libellé du menu mobile",
+          "type": "string",
+          "default": "Menu",
+          "maxLength": 60
+        },
+        {
+          "key": "logo",
+          "label": "Logo (facultatif)",
+          "type": "image",
+          "default": ""
+        },
+        {
+          "key": "show_cta",
+          "label": "Afficher le bouton d’accès au chat",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
@@ -129,7 +213,9 @@
         "headline": "Protéger la nature, dessiner demain.",
         "lead": "Chaque observation, chaque idée, chaque voix peut faire la différence.",
         "cta_label": "Partager mon expérience",
-        "image": ""
+        "image": "",
+        "ribbon_text": "Vos idées peuvent inspirer de vrais changements.",
+        "index_text": "01 / POUR LE VIVANT"
       },
       "properties": [
         {
@@ -165,6 +251,20 @@
           "label": "Photo de couverture (facultatif)",
           "type": "image",
           "default": ""
+        },
+        {
+          "key": "ribbon_text",
+          "label": "Texte du bandeau",
+          "type": "text",
+          "default": "Vos idées peuvent inspirer de vrais changements.",
+          "maxLength": 240
+        },
+        {
+          "key": "index_text",
+          "label": "Repère de couverture",
+          "type": "string",
+          "default": "01 / POUR LE VIVANT",
+          "maxLength": 80
         }
       ]
     },
@@ -404,7 +504,15 @@
         "start_label": "Commencer la discussion",
         "input_placeholder": "Écrivez votre message sur la nature…",
         "send_label": "Envoyer",
-        "finish_label": "Terminer la conversation"
+        "finish_label": "Terminer la conversation",
+        "identity_kicker": "ASSISTANT DISPONIBLE",
+        "chat_kicker": "CONVERSATION",
+        "name_placeholder": "Ex. Alex Martin",
+        "email_placeholder": "alex@exemple.com",
+        "consent_label": "J’accepte le traitement de mes données",
+        "privacy_label": "Consulter la politique de confidentialité",
+        "ended_text": "Cette conversation est terminée. Merci pour votre participation.",
+        "assistant_initial": "W"
       },
       "properties": [
         {
@@ -497,6 +605,62 @@
           "type": "string",
           "default": "Terminer la conversation",
           "maxLength": 90
+        },
+        {
+          "key": "identity_kicker",
+          "label": "Badge identification",
+          "type": "string",
+          "default": "ASSISTANT DISPONIBLE",
+          "maxLength": 80
+        },
+        {
+          "key": "chat_kicker",
+          "label": "Badge conversation",
+          "type": "string",
+          "default": "CONVERSATION",
+          "maxLength": 80
+        },
+        {
+          "key": "name_placeholder",
+          "label": "Exemple de nom",
+          "type": "string",
+          "default": "Ex. Alex Martin",
+          "maxLength": 100
+        },
+        {
+          "key": "email_placeholder",
+          "label": "Exemple d’adresse e-mail",
+          "type": "string",
+          "default": "alex@exemple.com",
+          "maxLength": 100
+        },
+        {
+          "key": "consent_label",
+          "label": "Consentement par défaut",
+          "type": "text",
+          "default": "J’accepte le traitement de mes données",
+          "maxLength": 240
+        },
+        {
+          "key": "privacy_label",
+          "label": "Libellé de confidentialité",
+          "type": "string",
+          "default": "Consulter la politique de confidentialité",
+          "maxLength": 120
+        },
+        {
+          "key": "ended_text",
+          "label": "Message de fin",
+          "type": "text",
+          "default": "Cette conversation est terminée. Merci pour votre participation.",
+          "maxLength": 240
+        },
+        {
+          "key": "assistant_initial",
+          "label": "Initiales de l’assistant",
+          "type": "string",
+          "default": "W",
+          "maxLength": 5
         }
       ]
     },
@@ -758,8 +922,569 @@
       ]
     },
     {
+      "key": "section_copy",
+      "label": "Titres et appels à action des sections d’origine",
+      "type": "object",
+      "default": {
+        "benefits_eyebrow": "CE QUE NOUS CHANGEONS",
+        "benefits_title": "Ensemble, chaque geste compte.",
+        "testimonials_eyebrow": "DES HISTOIRES QUI INSPIRENT",
+        "testimonials_title": "Ils font vivre le changement.",
+        "gallery_eyebrow": "À DÉCOUVRIR",
+        "gallery_title": "Explorez nos ressources.",
+        "final_eyebrow": "LE FUTUR SE CONSTRUIT ENSEMBLE",
+        "final_cta": "Prendre part à la conversation ↗"
+      },
+      "properties": [
+        {
+          "key": "benefits_eyebrow",
+          "label": "Initiatives — surtitre",
+          "type": "text",
+          "default": "CE QUE NOUS CHANGEONS",
+          "maxLength": 240
+        },
+        {
+          "key": "benefits_title",
+          "label": "Initiatives — titre",
+          "type": "text",
+          "default": "Ensemble, chaque geste compte.",
+          "maxLength": 240
+        },
+        {
+          "key": "testimonials_eyebrow",
+          "label": "Témoignages — surtitre",
+          "type": "text",
+          "default": "DES HISTOIRES QUI INSPIRENT",
+          "maxLength": 240
+        },
+        {
+          "key": "testimonials_title",
+          "label": "Témoignages — titre",
+          "type": "text",
+          "default": "Ils font vivre le changement.",
+          "maxLength": 240
+        },
+        {
+          "key": "gallery_eyebrow",
+          "label": "Galerie — surtitre",
+          "type": "text",
+          "default": "À DÉCOUVRIR",
+          "maxLength": 240
+        },
+        {
+          "key": "gallery_title",
+          "label": "Galerie — titre",
+          "type": "text",
+          "default": "Explorez nos ressources.",
+          "maxLength": 240
+        },
+        {
+          "key": "final_eyebrow",
+          "label": "Bannière — surtitre",
+          "type": "text",
+          "default": "LE FUTUR SE CONSTRUIT ENSEMBLE",
+          "maxLength": 240
+        },
+        {
+          "key": "final_cta",
+          "label": "Bannière — bouton",
+          "type": "text",
+          "default": "Prendre part à la conversation ↗",
+          "maxLength": 240
+        }
+      ]
+    },
+    {
+      "key": "floating_chat",
+      "label": "Accès flottant au chat",
+      "type": "object",
+      "default": {
+        "enabled": true,
+        "label": "Discuter avec nous"
+      },
+      "properties": [
+        {
+          "key": "enabled",
+          "label": "Afficher le bouton flottant",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "label",
+          "label": "Libellé du bouton",
+          "type": "string",
+          "default": "Discuter avec nous",
+          "maxLength": 80
+        }
+      ]
+    },
+    {
+      "key": "page_sections",
+      "label": "Sections de la page (ordre d’affichage)",
+      "type": "array",
+      "default": [
+        {
+          "id": "cover",
+          "kind": "legacy_cover",
+          "order": 10,
+          "name": "Couverture",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        },
+        {
+          "id": "mission",
+          "kind": "legacy_mission",
+          "order": 20,
+          "name": "Mission",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        },
+        {
+          "id": "benefits",
+          "kind": "legacy_benefits",
+          "order": 30,
+          "name": "Initiatives",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        },
+        {
+          "id": "impact",
+          "kind": "legacy_impact",
+          "order": 40,
+          "name": "Impact",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        },
+        {
+          "id": "testimonials",
+          "kind": "legacy_testimonials",
+          "order": 50,
+          "name": "Témoignages",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        },
+        {
+          "id": "gallery",
+          "kind": "legacy_gallery",
+          "order": 60,
+          "name": "Galerie du chatbot",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        },
+        {
+          "id": "final",
+          "kind": "legacy_final",
+          "order": 70,
+          "name": "Bannière finale",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        }
+      ],
+      "minItems": 0,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "default": {
+          "id": "",
+          "kind": "text",
+          "order": 100,
+          "name": "Nouvelle section",
+          "eyebrow": "",
+          "title": "Votre titre",
+          "description": "Votre texte",
+          "image": "",
+          "items": [],
+          "cta_label": "Découvrir le chat",
+          "custom_style": false,
+          "background": "#f1f0df",
+          "foreground": "#31482b",
+          "font_family": "inherit"
+        },
+        "properties": [
+          {
+            "key": "id",
+            "label": "Identifiant stable",
+            "type": "string",
+            "default": "",
+            "maxLength": 80
+          },
+          {
+            "key": "kind",
+            "label": "Modèle de section",
+            "type": "select",
+            "default": "text",
+            "options": [
+              {
+                "value": "legacy_cover",
+                "label": "Couverture — d’origine"
+              },
+              {
+                "value": "legacy_mission",
+                "label": "Mission — d’origine"
+              },
+              {
+                "value": "legacy_benefits",
+                "label": "Initiatives — d’origine"
+              },
+              {
+                "value": "legacy_impact",
+                "label": "Impact — d’origine"
+              },
+              {
+                "value": "legacy_testimonials",
+                "label": "Témoignages — d’origine"
+              },
+              {
+                "value": "legacy_gallery",
+                "label": "Galerie du chatbot — d’origine"
+              },
+              {
+                "value": "legacy_final",
+                "label": "Bannière finale — d’origine"
+              },
+              {
+                "value": "hero",
+                "label": "Couverture supplémentaire"
+              },
+              {
+                "value": "text",
+                "label": "Présentation"
+              },
+              {
+                "value": "cards",
+                "label": "Cartes / services"
+              },
+              {
+                "value": "metrics",
+                "label": "Chiffres clés"
+              },
+              {
+                "value": "quotes",
+                "label": "Témoignages"
+              },
+              {
+                "value": "photos",
+                "label": "Galerie éditoriale"
+              },
+              {
+                "value": "banner",
+                "label": "Bannière d’appel à action"
+              },
+              {
+                "value": "split",
+                "label": "Texte et image"
+              }
+            ]
+          },
+          {
+            "key": "order",
+            "label": "Position (ordre croissant)",
+            "type": "number",
+            "default": 100,
+            "min": 0,
+            "max": 1000
+          },
+          {
+            "key": "name",
+            "label": "Nom dans l’éditeur",
+            "type": "string",
+            "default": "Nouvelle section",
+            "maxLength": 100
+          },
+          {
+            "key": "eyebrow",
+            "label": "Surtitre",
+            "type": "string",
+            "default": "",
+            "maxLength": 100
+          },
+          {
+            "key": "title",
+            "label": "Titre",
+            "type": "text",
+            "default": "Votre titre",
+            "maxLength": 240
+          },
+          {
+            "key": "description",
+            "label": "Description",
+            "type": "text",
+            "default": "Votre texte",
+            "maxLength": 1000
+          },
+          {
+            "key": "image",
+            "label": "Image principale",
+            "type": "image",
+            "default": ""
+          },
+          {
+            "key": "cta_label",
+            "label": "Libellé du bouton chat",
+            "type": "string",
+            "default": "Découvrir le chat",
+            "maxLength": 80
+          },
+          {
+            "key": "items",
+            "label": "Cartes / chiffres / témoignages / photos",
+            "type": "array",
+            "default": [],
+            "minItems": 0,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "default": {
+                "title": "",
+                "description": "",
+                "image": "",
+                "value": "",
+                "role": ""
+              },
+              "properties": [
+                {
+                  "key": "title",
+                  "label": "Titre ou nom",
+                  "type": "string",
+                  "default": "",
+                  "maxLength": 120
+                },
+                {
+                  "key": "description",
+                  "label": "Description ou citation",
+                  "type": "text",
+                  "default": "",
+                  "maxLength": 650
+                },
+                {
+                  "key": "image",
+                  "label": "Image",
+                  "type": "image",
+                  "default": ""
+                },
+                {
+                  "key": "value",
+                  "label": "Chiffre clé",
+                  "type": "string",
+                  "default": "",
+                  "maxLength": 50
+                },
+                {
+                  "key": "role",
+                  "label": "Fonction",
+                  "type": "string",
+                  "default": "",
+                  "maxLength": 100
+                }
+              ]
+            }
+          },
+          {
+            "key": "custom_style",
+            "label": "Personnaliser les couleurs et la police",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "key": "background",
+            "label": "Arrière-plan",
+            "type": "color",
+            "default": "#f1f0df"
+          },
+          {
+            "key": "foreground",
+            "label": "Texte",
+            "type": "color",
+            "default": "#31482b"
+          },
+          {
+            "key": "font_family",
+            "label": "Police locale",
+            "type": "select",
+            "default": "inherit",
+            "options": [
+              {
+                "value": "inherit",
+                "label": "Héritée"
+              },
+              {
+                "value": "original",
+                "label": "Arial"
+              },
+              {
+                "value": "humanist",
+                "label": "Trebuchet MS"
+              },
+              {
+                "value": "system",
+                "label": "Système"
+              },
+              {
+                "value": "serif",
+                "label": "Georgia"
+              },
+              {
+                "value": "mono",
+                "label": "Monospace"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "navigation",
+      "label": "Éléments du menu",
+      "type": "array",
+      "default": [
+        {
+          "id": "menu_mission",
+          "label": "Notre mission",
+          "order": 10,
+          "kind": "section",
+          "target_id": "mission",
+          "url": ""
+        },
+        {
+          "id": "menu_impact",
+          "label": "Notre impact",
+          "order": 20,
+          "kind": "section",
+          "target_id": "impact",
+          "url": ""
+        }
+      ],
+      "minItems": 0,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "default": {
+          "id": "",
+          "label": "Nouvelle entrée",
+          "order": 100,
+          "kind": "section",
+          "target_id": "",
+          "url": ""
+        },
+        "properties": [
+          {
+            "key": "id",
+            "label": "Identifiant stable",
+            "type": "string",
+            "default": "",
+            "maxLength": 80
+          },
+          {
+            "key": "label",
+            "label": "Libellé",
+            "type": "string",
+            "default": "Nouvelle entrée",
+            "maxLength": 80
+          },
+          {
+            "key": "order",
+            "label": "Position (ordre croissant)",
+            "type": "number",
+            "default": 100,
+            "min": 0,
+            "max": 1000
+          },
+          {
+            "key": "kind",
+            "label": "Destination",
+            "type": "select",
+            "default": "section",
+            "options": [
+              {
+                "value": "section",
+                "label": "Section de la page"
+              },
+              {
+                "value": "chat",
+                "label": "Conversation"
+              },
+              {
+                "value": "external",
+                "label": "URL externe"
+              }
+            ]
+          },
+          {
+            "key": "target_id",
+            "label": "Section cible",
+            "type": "string",
+            "default": "",
+            "maxLength": 80
+          },
+          {
+            "key": "url",
+            "label": "URL externe (https://)",
+            "type": "string",
+            "default": "",
+            "maxLength": 1000
+          }
+        ]
+      }
+    },
+    {
       "key": "sections",
-      "label": "Sections facultatives",
+      "label": "Sections facultatives (compatibilité)",
       "type": "object",
       "default": {
         "show_benefits": true,
@@ -796,11 +1521,24 @@
     }
   ],
   "editor": {
-    "version": 1,
+    "version": 2,
     "regions": [
+      {
+        "id": "layout",
+        "label": "Composition de la page"
+      },
       {
         "id": "header",
         "label": "En-tête"
+      },
+      {
+        "id": "navigation",
+        "label": "Menu",
+        "parent": "header"
+      },
+      {
+        "id": "floating",
+        "label": "Accès flottant au chat"
       },
       {
         "id": "hero",
@@ -841,6 +1579,106 @@
       {
         "id": "legal",
         "label": "Pages légales"
+      },
+      {
+        "id": "hero_title",
+        "parent": "hero",
+        "label": "Titre de couverture"
+      },
+      {
+        "id": "hero_eyebrow",
+        "parent": "hero",
+        "label": "Surtitre de couverture"
+      },
+      {
+        "id": "hero_lead",
+        "parent": "hero",
+        "label": "Introduction"
+      },
+      {
+        "id": "hero_ribbon",
+        "parent": "hero",
+        "label": "Bandeau"
+      },
+      {
+        "id": "hero_cta",
+        "parent": "hero",
+        "label": "Bouton de couverture"
+      },
+      {
+        "id": "hero_image",
+        "parent": "hero",
+        "label": "Image de couverture"
+      },
+      {
+        "id": "mission_title",
+        "parent": "mission",
+        "label": "Titre de mission"
+      },
+      {
+        "id": "mission_eyebrow",
+        "parent": "mission",
+        "label": "Surtitre de mission"
+      },
+      {
+        "id": "mission_description",
+        "parent": "mission",
+        "label": "Texte de mission"
+      },
+      {
+        "id": "impact_title",
+        "parent": "impact",
+        "label": "Titre impact"
+      },
+      {
+        "id": "impact_eyebrow",
+        "parent": "impact",
+        "label": "Surtitre impact"
+      },
+      {
+        "id": "impact_description",
+        "parent": "impact",
+        "label": "Texte impact"
+      },
+      {
+        "id": "impact_image",
+        "parent": "impact",
+        "label": "Photo impact"
+      },
+      {
+        "id": "final_title",
+        "parent": "final",
+        "label": "Titre final"
+      },
+      {
+        "id": "final_image",
+        "parent": "final",
+        "label": "Photo finale"
+      },
+      {
+        "id": "footer_tagline",
+        "parent": "footer",
+        "label": "Signature"
+      },
+      {
+        "id": "footer_image",
+        "parent": "footer",
+        "label": "Photo pied de page"
+      },
+      {
+        "id": "chat_title",
+        "parent": "chat",
+        "label": "Titre conversation"
+      },
+      {
+        "id": "chat_eyebrow",
+        "parent": "chat",
+        "label": "Surtitre conversation"
+      },
+      {
+        "id": "chat_description",
+        "parent": "chat",
+        "label": "Introduction conversation"
       }
     ],
     "bindings": [
@@ -864,7 +1702,87 @@
       {
         "param": "header",
         "regions": [
+          "header",
+          "footer",
+          "legal"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "page_sections",
+        "regions": [
+          "layout"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "navigation",
+        "regions": [
+          "navigation",
           "header"
+        ],
+        "category": "action"
+      },
+      {
+        "param": "floating_chat",
+        "regions": [
+          "floating"
+        ],
+        "category": "action"
+      },
+      {
+        "param": "section_copy.benefits_eyebrow",
+        "regions": [
+          "benefits"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "section_copy.benefits_title",
+        "regions": [
+          "benefits"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "section_copy.testimonials_eyebrow",
+        "regions": [
+          "testimonials"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "section_copy.testimonials_title",
+        "regions": [
+          "testimonials"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "section_copy.gallery_eyebrow",
+        "regions": [
+          "gallery"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "section_copy.gallery_title",
+        "regions": [
+          "gallery"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "section_copy.final_eyebrow",
+        "regions": [
+          "final"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "section_copy.final_cta",
+        "regions": [
+          "final"
         ],
         "category": "content"
       },
@@ -993,6 +1911,394 @@
           "legal"
         ],
         "category": "content"
+      },
+      {
+        "param": "hero.headline",
+        "regions": [
+          "hero_title"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "hero.eyebrow",
+        "regions": [
+          "hero_eyebrow"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "hero.lead",
+        "regions": [
+          "hero_lead"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "hero.ribbon_text",
+        "regions": [
+          "hero_ribbon"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "hero.cta_label",
+        "regions": [
+          "hero_cta"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "hero.image",
+        "regions": [
+          "hero_image"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "mission.title",
+        "regions": [
+          "mission_title"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "mission.eyebrow",
+        "regions": [
+          "mission_eyebrow"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "mission.description",
+        "regions": [
+          "mission_description"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "impact_intro.title",
+        "regions": [
+          "impact_title"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "impact_intro.eyebrow",
+        "regions": [
+          "impact_eyebrow"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "impact_intro.description",
+        "regions": [
+          "impact_description"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "visuals.impact_photo",
+        "regions": [
+          "impact_image"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "footer.headline",
+        "regions": [
+          "final_title"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "visuals.final_photo",
+        "regions": [
+          "final_image"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "footer.tagline",
+        "regions": [
+          "footer_tagline"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "visuals.footer_photo",
+        "regions": [
+          "footer_image"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "chat.title",
+        "regions": [
+          "chat_title"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "chat.eyebrow",
+        "regions": [
+          "chat_eyebrow"
+        ],
+        "category": "content"
+      },
+      {
+        "param": "chat.description",
+        "regions": [
+          "chat_description"
+        ],
+        "category": "content"
+      }
+    ],
+    "collections": [
+      {
+        "param": "page_sections",
+        "label": "Sections de la page",
+        "itemKey": "id",
+        "itemLabel": "name",
+        "itemKind": "kind",
+        "labelFallback": [
+          "title",
+          "kind",
+          "id"
+        ]
+      },
+      {
+        "param": "navigation",
+        "label": "Navigation",
+        "itemKey": "id",
+        "itemLabel": "label",
+        "itemKind": "kind",
+        "labelFallback": [
+          "id"
+        ]
+      }
+    ],
+    "dynamicRegions": [
+      {
+        "idPattern": "section:{id}",
+        "collection": "page_sections",
+        "keyField": "id"
+      },
+      {
+        "idPattern": "menu:{id}",
+        "collection": "navigation",
+        "keyField": "id"
+      }
+    ],
+    "references": [
+      {
+        "from": "navigation",
+        "field": "target_id",
+        "targets": {
+          "section": "page_sections"
+        },
+        "discriminator": "kind",
+        "targetKey": "id",
+        "optional": true,
+        "onDelete": "clear"
+      }
+    ],
+    "fields": [
+      {
+        "param": "page_sections",
+        "field": "eyebrow",
+        "visibleWhen": {
+          "field": "kind",
+          "in": [
+            "hero",
+            "text",
+            "cards",
+            "metrics",
+            "quotes",
+            "photos",
+            "banner",
+            "split"
+          ]
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "title",
+        "visibleWhen": {
+          "field": "kind",
+          "in": [
+            "hero",
+            "text",
+            "cards",
+            "metrics",
+            "quotes",
+            "photos",
+            "banner",
+            "split"
+          ]
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "description",
+        "visibleWhen": {
+          "field": "kind",
+          "in": [
+            "hero",
+            "text",
+            "cards",
+            "metrics",
+            "quotes",
+            "photos",
+            "banner",
+            "split"
+          ]
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "custom_style",
+        "visibleWhen": {
+          "field": "kind",
+          "in": [
+            "hero",
+            "text",
+            "cards",
+            "metrics",
+            "quotes",
+            "photos",
+            "banner",
+            "split"
+          ]
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "image",
+        "visibleWhen": {
+          "field": "kind",
+          "in": [
+            "hero",
+            "banner",
+            "split"
+          ]
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "cta_label",
+        "visibleWhen": {
+          "field": "kind",
+          "in": [
+            "hero",
+            "banner"
+          ]
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "items",
+        "visibleWhen": {
+          "field": "kind",
+          "in": [
+            "cards",
+            "metrics",
+            "quotes",
+            "photos"
+          ]
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "background",
+        "visibleWhen": {
+          "field": "custom_style",
+          "equals": true
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "foreground",
+        "visibleWhen": {
+          "field": "custom_style",
+          "equals": true
+        }
+      },
+      {
+        "param": "page_sections",
+        "field": "font_family",
+        "visibleWhen": {
+          "field": "custom_style",
+          "equals": true
+        }
+      },
+      {
+        "param": "navigation",
+        "field": "target_id",
+        "visibleWhen": {
+          "field": "kind",
+          "equals": "section"
+        }
+      },
+      {
+        "param": "navigation",
+        "field": "url",
+        "visibleWhen": {
+          "field": "kind",
+          "equals": "external"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "param": "page_sections",
+        "id": "content",
+        "label": "Contenu",
+        "fields": [
+          "name",
+          "kind",
+          "order",
+          "eyebrow",
+          "title",
+          "description",
+          "image",
+          "items",
+          "cta_label"
+        ]
+      },
+      {
+        "param": "page_sections",
+        "id": "style",
+        "label": "Apparence",
+        "fields": [
+          "custom_style",
+          "background",
+          "foreground",
+          "font_family"
+        ],
+        "collapsedByDefault": true
+      },
+      {
+        "param": "appearance",
+        "id": "colors",
+        "label": "Couleurs",
+        "fields": [
+          "color_ink",
+          "color_deep",
+          "color_sage",
+          "color_leaf",
+          "color_cream",
+          "color_lime"
+        ]
+      },
+      {
+        "param": "appearance",
+        "id": "typography",
+        "label": "Typographie",
+        "fields": [
+          "font_body",
+          "font_heading",
+          "corner_radius"
+        ]
       }
     ]
   }

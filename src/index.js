@@ -1,5 +1,5 @@
 import { CSS } from './styles.js';
-import { renderNaturalWorld } from './ui.js';
+import { renderNaturalWorld, renderMessage, renderTyping } from './ui.js';
 
 const ELEMENT = 'onirtech-template-natural-world';
 
@@ -22,9 +22,72 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
+// Message-only changes update the existing chat, rather than re-creating the
+// whole page and its form/media. This is intentionally local to one conversation.
+function chatContextSignature(ctx) {
+  const {messages,typing,...state}=ctx.state||{};
+  return JSON.stringify([ctx.params,ctx.theme,ctx.locale,ctx.brand,ctx.link,ctx.capabilities,ctx.resources,ctx.consent,ctx.editor,state]);
+}
+function syncSourceCards(oldRoot,newRoot) {
+  const oldCards=new Map(Array.from(oldRoot.children).map(node=>[node.__key,node]));
+  let position=oldRoot.firstElementChild;
+  for(const next of Array.from(newRoot.children)) {
+    const old=oldCards.get(next.__key);
+    let node=next;
+    if(old&&old.__signature===next.__signature) {node=old;oldCards.delete(next.__key);}
+    if(node!==position)oldRoot.insertBefore(node,position);
+    position=node.nextElementSibling;
+  }
+  for(const node of oldCards.values())node.remove();
+}
+function syncChat(root,ctx) {
+  const list=root.querySelector('.nw-chat-scroll');
+  if(!list)return false;
+  const messages=Array.isArray(ctx.state?.messages)?ctx.state.messages:[];
+  const oldMessages=new Map(Array.from(list.querySelectorAll('[data-message-id]')).map(node=>[node.dataset.messageId,node]));
+  // Message ids are stable in the Host contract. A defensive fallback handles
+  // malformed/legacy mocks without confusing two distinct messages.
+  const ids=messages.map((m,index)=>String(m.id??index));
+  if(new Set(ids).size!==ids.length)return false;
+  const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<48;
+  let position=list.querySelector('.nw-chat-intro')?.nextElementSibling||null;
+  messages.forEach((m,index)=>{
+    const id=ids[index];
+    let node=oldMessages.get(id);
+    if(node&&node.__messageSignature!==JSON.stringify(m)) {
+      const fresh=renderMessage(h,ctx,m,index);
+      if(node.className===fresh.className) {
+        const base=node.querySelector('.nw-message-base'),nextBase=fresh.querySelector('.nw-message-base');
+        if(base.__signature!==nextBase.__signature)base.replaceWith(nextBase);
+        syncSourceCards(node.querySelector('.nw-message-sources'),fresh.querySelector('.nw-message-sources'));
+        node.__messageSignature=fresh.__messageSignature;
+      } else {
+        if(position===node)position=node.nextElementSibling;
+        node.remove();node=fresh;
+      }
+    }
+    if(!node)node=renderMessage(h,ctx,m,index);
+    node.dataset.messageIndex=String(index);
+    oldMessages.delete(id);
+    if(node!==position)list.insertBefore(node,position);
+    position=node.nextElementSibling;
+  });
+  for(const node of oldMessages.values())node.remove();
+  const typing=list.querySelector('.nw-chat-typing');
+  if(ctx.state?.typing&&!typing)list.append(renderTyping(h,ctx));
+  else if(!ctx.state?.typing&&typing)typing.remove();
+  const send=root.querySelector('.nw-send-button');
+  if(send)send.disabled=Boolean(ctx.state?.typing);
+  if(nearBottom)list.scrollTop=list.scrollHeight;
+  return true;
+}
+
 export class NaturalWorldElement extends HTMLElement {
   #root = this.attachShadow({ mode: 'open' });
   #ctx = null;
+  #renderedConversationId;
+  #renderedPhase;
+  #renderedSignature = null;
   #legalPage = null;
   #observer = null;
   #resizeRaf = null;
@@ -49,6 +112,7 @@ export class NaturalWorldElement extends HTMLElement {
   disconnectedCallback() {
     window.removeEventListener('resize', this.#onWindowResize);
     this.#observer?.disconnect();
+    this.#renderedSignature=null;
     if (this.#resizeRaf != null) cancelAnimationFrame(this.#resizeRaf);
     if (this.#scrollRaf != null) cancelAnimationFrame(this.#scrollRaf);
     this.#resizeRaf = null;
@@ -127,18 +191,38 @@ export class NaturalWorldElement extends HTMLElement {
       this.#root.append(style);
     }
     const old = this.#root.querySelector('.nw-app');
+    const signature=chatContextSignature(this.#ctx);
+    const sameConversation=this.#renderedConversationId===this.#ctx.state?.activeConversationId;
+    if(old && !this.#legalPage && sameConversation && this.#ctx.state?.phase==='chat' && this.#renderedSignature===signature && syncChat(old,this.#ctx)) {
+      this.#renderedConversationId=this.#ctx.state?.activeConversationId;
+      this.#renderedPhase=this.#ctx.state?.phase;
+      this.#notifyResize();
+      return;
+    }
+    const samePhase=this.#renderedPhase===this.#ctx.state?.phase;
+    const draft=sameConversation&&samePhase?old?.querySelector('.nw-chat-compose textarea')?.value:null;
+    const identity=sameConversation&&samePhase?Array.from(old?.querySelectorAll('.nw-identity-form input')||[]).map(input=>({name:input.name,value:input.value,checked:input.checked})):[];
     const scrollTop = this.scrollTop;
     const oldChat = old?.querySelector('.nw-chat-scroll');
-    const chatScroll = oldChat?.scrollTop || 0;
+    const chatScroll = sameConversation?(oldChat?.scrollTop || 0):0;
     const activeSlugs = Array.isArray(this.#ctx.params?.legal_pages) ? this.#ctx.params.legal_pages.filter(x=>x?.published).map(x=>x.slug) : [];
     if (this.#legalPage && !activeSlugs.includes(this.#legalPage)) this.#legalPage = null;
     const current = renderNaturalWorld(
       this.#ctx,
       h,
       (ctx, cap) => Array.isArray(ctx.capabilities) && ctx.capabilities.includes(cap),
-      { legalPage: this.#legalPage, navigate: (slug) => this.#navigate(slug) }
+      { legalPage: this.#legalPage, navigate: (slug) => this.#navigate(slug), currentContext:()=>this.#ctx }
     );
     if (old) old.replaceWith(current); else this.#root.append(current);
+    this.#renderedConversationId=this.#ctx.state?.activeConversationId;
+    this.#renderedPhase=this.#ctx.state?.phase;
+    this.#renderedSignature=signature;
+    const compose=current.querySelector('.nw-chat-compose textarea');
+    if(compose&&draft!=null)compose.value=draft;
+    for(const input of current.querySelectorAll('.nw-identity-form input')) {
+      const previous=identity.find(entry=>entry.name===input.name);
+      if(previous){if(input.type==='checkbox')input.checked=previous.checked;else input.value=previous.value;}
+    }
     this.scrollTop = scrollTop;
     const nextChat = current.querySelector('.nw-chat-scroll');
     if (nextChat) nextChat.scrollTop = chatScroll;

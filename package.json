@@ -1,6 +1,6 @@
 {
   "name": "onir-cms-template-natural-world",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Natural World — template ONIR-CMS, avec aperçu local autonome.",

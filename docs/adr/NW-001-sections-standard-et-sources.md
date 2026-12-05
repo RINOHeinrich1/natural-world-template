@@ -1,0 +1,44 @@
+# NW-001 — Sections standard, navigation V2 et sources conversationnelles
+
+- Statut : proposé, implémentation candidate 1.2.0
+- Date : 2026-12-05
+- Base : Natural World 1.1.0, archive `4db0c58d4fc375e02c1fa7111860e1c41bc6781b`
+- Références : ONIR-CMS ADR 0105 / 0108 (éditeur V2), 0148–0154 (sources génériques), principes de migration Starter (ADR 0158 proposé).
+
+## Contexte
+
+Le site Natural World est un Web Component à Shadow DOM ouvert. Son menu masque les liens sur mobile, les sections sont statiques, les bindings d'édition V1 ciblent surtout des groupes et les messages consomment essentiellement `medias`. Le besoin est un site vitrine modulaire à choix limités, pas une reproduction de Puzzle ou un moteur de composition atomique.
+
+## Décisions
+
+1. Conserver le design et toutes les clés de paramètres historiques (y compris `sections.show_*`, `legal_pages`, `hero`, `mission`, `benefits`, `metrics`, `testimonials`, `visuals`). Le changement de version du Host doit fusionner les valeurs selon son mécanisme normal, sans migration de données dédiée.
+2. Ajouter `page_sections` : une collection ordonnée d'instances, limite 24. L'identité stable `id` est générée par l'éditeur V2. Le champ numérique `order` permet un ordre croissant indépendant de l'index du tableau (égalité : ordre du tableau). Sept emplacements historiques par défaut conservent leurs paramètres et leur rendu. Chaque type historique est un singleton ; un doublon est ignoré. Les types standard répétables ont leur propre contenu. Une collection vide est une composition valide, jamais un signal pour restaurer tous les défauts.
+3. Huit variantes standard répétables : couverture, présentation, cartes/services, chiffres clés, témoignages, galerie éditoriale, bannière d'appel à action, texte + image. Maximum huit cartes par section. Champs éditables selon le type : titre, surtitre, texte, image, liste de cartes, appel au chat ; palette locale et police optionnelles pour les sections standard. Les anciens emplacements restent éditables via leurs paramètres historiques et la palette globale. Pas de HTML/CSS arbitraire, pas de conteneurs récursifs, pas de dépendance à Puzzle.
+4. Le header, la conversation et le footer restent structurels. Le header s'intègre à la couverture historique si elle est en première position ; sinon il reste autonome. Le chat est inséré avant la première galerie historique ou bannière finale historique, ou après les sections si celles-ci sont absentes. Les pages légales restent accessibles via le footer. Les flags historiques `show_*` restent prioritaires pour leurs emplacements ; les variantes indépendantes ne sont pas affectées.
+5. `navigation` : collection d'au plus 16 entrées, identifiant stable, libellé, ordre, destination section/chat/URL HTTP(S). Une référence V2 cible `page_sections.id`. Un menu ne dépend ni de l'index ni du titre de la section. Un lien dont la section n'existe plus (ou est masquée) n'est pas rendu. Le Host actuel déclare `onDelete: clear` mais `removeCollectionItem` ne nettoie pas les références génériques : Natural World ne persiste aucune mutation implicite ; l'entrée résiduelle peut être supprimée ou réaffectée dans l'éditeur. Le bouton historique vers le chat reste configurable et désactivable. Le hamburger mobile expose les mêmes entrées, gère `aria-expanded` et Échap.
+6. `floating_chat` active et libelle un accès flottant à la conversation dans la page. Il ne crée pas de deuxième conversation ni de widget. Sur la page légale, retour au site avant d'accéder au chat.
+7. Contrat V2 : `section:{id}`, `menu:{id}`, collections déclarées, sélecteurs de références et champs conditionnels par type. Régions statiques précises pour les titres, images et textes principaux des emplacements historiques. L'inspection d'une section standard cible son instance et les champs pertinents ; pas de simulation de bindings atomiques non supportés par le Host. Couleurs globales, deux polices (liste fermée de familles locales), textes éditoriaux, photos, logo, titres des cartes, labels du chat et contenu légal sont éditables. Les détails décoratifs, structures et proportions restent maîtrisés par le template.
+8. Conversation : rendre `content` et les sources génériques du message, récursion limitée, valeurs typées y compris 0 et false, liens, images, audio/vidéo natifs. Les fichiers inconnus/personnalisés deviennent des liens dans ce template ; une autre présentation reste possible dans un autre template. Les blocs et médias historiques restent exploitables, avec déduplication exacte des URL. Pas de repli sur la galerie globale dans une réponse. Les URL génériques relatives doivent être des URL signées du résolveur conversationnel ; pas d'accès aux routes privées du dashboard. L'ancienne galerie reste indépendante, alimentée par `ctx.resources.media`.
+9. `sourceEnrichment === 'pending'` affiche un indicateur discret, retiré à l'état terminal. Le Host réalise la récupération et l'enrichissement. Le template n'appelle pas les API et n'utilise pas de token indépendant. La réconciliation en place conserve les lecteurs de sources inchangées et le brouillon lors des mises à jour des messages dans la même conversation. `activeConversationId` isole la conversation lorsqu'il est fourni. Les changements de paramètres, phase ou statut peuvent reconstruire la page ; les brouillons de la même conversation sont restaurés dans la même phase. Les messages restent en texte sûr, sans interprétation HTML brute.
+10. Conserver le mécanisme de défilement du Web Component (page normale, hôte bloqué, iframe), le parcours d'identification contact/anonymous historique et le rendu des documents légaux publiés. Pas de prise en charge nouvelle OTP/internal, de formulaire permanent ou de widget. Aucun changement du cœur, du Host, du SDK distribué ou de Puzzle.
+
+## Procédure d'édition
+
+- Dans le studio V2, ouvrir « Sections de la page », ajouter un élément, choisir son modèle et son ordre, renseigner les contenus. Les sections standard sont indépendantes ; pour modifier une section d'origine, inspecter son contenu ou ouvrir son groupe de paramètres historique. Supprimer l'instance pour retirer l'emplacement (les anciens paramètres sont conservés et peuvent être réutilisés).
+- Dans « Éléments du menu », ajouter une entrée, choisir Section de la page, sélectionner la cible, définir le libellé et l'ordre. Les destinations Chat et URL externe sont aussi disponibles. Une cible absente n'affiche aucun lien.
+- Personnaliser « Palette et apparence », les contenus historiques ou la palette locale d'une section standard. Les options conditionnelles évitent d'exposer les propriétés non utilisées.
+- Les contrôles d'ajout/suppression génériques sont fournis par l'éditeur V2 ; le tri utilise le champ Position et non un glisser-déposer inventé par le template.
+
+## Critères d'acceptation
+
+- Le manifeste et ses valeurs par défaut passent le validateur de domaine ONIR-CMS et les limites de taille, profondeur, clés, régions et collections. Une migration 1.1.0 conserve les personnalisations existantes.
+- Le menu fonctionne au clavier et au tactile à 390 px ; le desktop conserve sa navigation. Les cibles masquées/supprimées ne laissent pas de lien mort.
+- Ajouter deux instances d'un modèle standard, modifier uniquement l'une, changer l'ordre, supprimer une instance et supprimer une section historique : aucune modification involontaire des autres sections.
+- Le chat et le footer restent accessibles sans aucune section éditoriale. Les documents légaux non publiés ne sont pas affichés.
+- Les sources immédiates/différées, ressources natives et opaques, sous-fiches, anciens blocs et médias sont affichés. Un enrichissement ne remplace pas une vidéo déjà présente ni le brouillon.
+- Tester dans le studio réel : inspection des régions et des instances, sélecteur de destination, suppression, sauvegarde, rechargement, nouvelle version du lien et réglages de l'éditeur.
+- Tester en préproduction : permissions et lecture des URL signées réelles, fichiers multiples, réseau tiers/CSP, mobile et tablette. Les tests locaux utilisent des contextes Host simulés ; ils ne certifient pas l'import ou la lecture de ressources signées en production.
+
+## Validation et livraison
+
+`npm test`, `npm run build`, `npm run validate`, `npm run pack` ; scripts Chromium `tests/browser-sections-sources.py`, `tests/browser-smoke.py`, `tests/browser-page-scroll.py`. Le manifeste généré et son SRI sont versionnés ; le bundle et les archives sont reconstruits par les scripts du projet. Le package 1.2.0 est une version candidate basée sur le dépôt fourni : confirmer qu'aucune version concurrente n'a été publiée avant import officiel. Les images d'aperçu du catalogue restent celles de 1.1.0 et devront être actualisées si nécessaire après validation visuelle.

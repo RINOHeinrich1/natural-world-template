@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}</style></head>
+<body><onirtech-template-natural-world id="site"></onirtech-template-natural-world>
+<script src="./dist/index.js"></script>
+<script>
+window._sent=[];window._sizeReports=[];
+const site=document.getElementById('site');
+window._ctx={params:{legal_pages:[{slug:'confidentialite',title:'Politique de confidentialité',introduction:'Exemple de test',published:true,sections:[{heading:'Données',content:'Test local'}]}]},capabilities:['messages','media','theme'],locale:'fr',state:{phase:'identity',status:'en_cours',typing:false,messages:[],activeConversationId:'test-a'},resources:{media:{photos:[],liens:[]}},actions:{
+  resize(height){window._sizeReports.push(height)},
+  submitIdentity(){window._ctx.state={...window._ctx.state,phase:'chat'};window._render()},
+  sendMessage(text){window._sent.push(text);window._ctx.state={...window._ctx.state,messages:[...window._ctx.state.messages,{id:'user-'+window._sent.length,role:'user',content:text,medias:[]}]};window._render()},
+  finish(){window._ctx.state={...window._ctx.state,status:'finalisee'};window._render()},openMedia(){}
+}};
+window._render=()=>site.onirtechContext=window._ctx;
+window._render();
+</script></body></html>

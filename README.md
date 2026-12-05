@@ -1,6 +1,18 @@
-# Natural World — Template ONIR-CMS v1.1.0
+# Natural World — Template ONIR-CMS v1.2.0
 
-Template visuel éditorial et conversationnel inspiré d'une maquette de conservation de la nature. L'archive `release/natural-world-1.1.0.onirtech-template` est importable telle quelle depuis **ONIR-CMS → Templates visuels → Importer**.
+Template visuel éditorial et conversationnel inspiré d'une maquette de conservation de la nature. L'archive `release/natural-world-1.2.0.onirtech-template` est importable telle quelle depuis **ONIR-CMS → Templates visuels → Importer**.
+
+## Version 1.2.0 — sections standard et sources génériques
+
+Voir [ADR NW-001](docs/adr/NW-001-sections-standard-et-sources.md).
+
+- Le menu mobile hamburger utilise la même collection `navigation` que le desktop : libellés, destinations (section, conversation ou URL externe) et ordre modifiables.
+- Dans l'éditeur V2, **Sections de la page** (`page_sections`) permet d'ajouter, retirer et ordonner les sections. Les sept emplacements d'origine restent disponibles et conservent leurs paramètres ; huit modèles standard sont répétables (couverture, présentation, cartes, chiffres clés, témoignages, galerie, bannière, texte + image). Les nouveaux éléments ont un identifiant stable généré par le studio. L'ordre se règle par Position.
+- Les liens vers une section absente ne sont pas affichés ; réaffecter ou supprimer leurs entrées dans le studio. Le chat et le footer restent structurels, même si toutes les sections éditoriales sont retirées.
+- L'accès flottant au chat est configurable. Les palettes, polices locales, images et contenus des sections standard sont éditables sans HTML libre. Les sections historiques utilisent leurs paramètres historiques et la palette globale ; les régions V2 ciblent les éléments principaux et les instances indépendantes.
+- Le chat affiche `message.sources`, les fiches imbriquées, les médias natifs, les liens de secours et l'état `sourceEnrichment`. Les messages historiques restent compatibles. Le template ne déclenche aucune récupération supplémentaire.
+
+Tests : `npm test`, `npm run build`, `npm run validate`, `npm run pack`. Puis avec Python Playwright et Chromium : `python tests/browser-sections-sources.py`, `python tests/browser-smoke.py`, `python tests/browser-page-scroll.py`. Vérifier également l'éditeur réel et les URL signées en préproduction. Les aperçus du catalogue n'ont pas encore été renouvelés.
 
 ## Corrections v1.0.2
 

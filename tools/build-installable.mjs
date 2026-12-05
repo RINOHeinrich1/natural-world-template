@@ -5,12 +5,10 @@ import {fileURLToPath} from 'node:url';
 import {manifest} from '../src/manifest.mjs';
 const dir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=(relative)=>readFile(path.join(dir,relative),'utf8');
-const chunks=[
-  (await read('src/images.js')).replace(/export\s+const\s+IMAGES\s*=/,'const IMAGES ='),
-  (await read('src/styles.js')).replace(/export\s+const\s+CSS\s*=/,'const CSS ='),
-  (await read('src/ui.js')).replace(/^import\s+\{\s*IMAGES\s*\}\s+from\s+['"]\.\/images\.js['"];?/m,'').replace(/export\s+const\s+DEFAULTS\s*=/,'const DEFAULTS =').replace(/export\s+function\s+renderNaturalWorld/,'function renderNaturalWorld'),
-  (await read('src/index.js')).replace(/^import\s+\{\s*CSS\s*\}\s+from\s+['"]\.\/styles\.js['"];?/m,'').replace(/^import\s+\{\s*renderNaturalWorld\s*\}\s+from\s+['"]\.\/ui\.js['"];?/m,'').replace('export class NaturalWorldElement','class NaturalWorldElement'),
-];
+const modules=['images','styles','sections','sources','blocks','conversation-sources','ui','index'];
+const chunks=await Promise.all(modules.map(async name=>(await read(`src/${name}.js`))
+  .replace(/^import\s+[^;]+;\s*$/gm,'')
+  .replace(/^export\s+(?=const |function |class )/gm,'')));
 const bundle=`(function(){'use strict';\n${chunks.join('\n')}\n})();\n`;
 const integrity='sha256-'+createHash('sha256').update(Buffer.from(bundle)).digest('base64');
 const outputManifest={...manifest,ui:{...manifest.ui,entry:'./dist/index.js',integrity}};
